@@ -1,0 +1,60 @@
+{
+  "name": "AI Incident Triage Workflow",
+  "nodes": [
+    {
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "parameters": {
+        "resource": "message",
+        "operation": "watch"
+      }
+    },
+    {
+      "name": "Parse Email",
+      "type": "n8n-nodes-base.set",
+      "position": [400, 300],
+      "parameters": {
+        "fields": {
+          "string": [
+            { "name": "email_sender", "value": "={{$json.from}}" },
+            { "name": "subject", "value": "={{$json.subject}}" },
+            { "name": "body", "value": "={{$json.text}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Gemini Analysis",
+      "type": "n8n-nodes-base.googleGemini",
+      "position": [600, 300],
+      "parameters": {
+        "model": "gemini-2.5-flash",
+        "prompt": "Analyze email and classify as phishing, suspicious, or legitimate. Return JSON with classification, risk_score, and reason. Email: {{$json.body}}"
+      }
+    },
+    {
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [800, 300],
+      "parameters": {
+        "operation": "append",
+        "sheetId": "YOUR_SHEET_ID",
+        "range": "Sheet1!A:F",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [[{ "node": "Parse Email", "type": "main", "index": 0 }]]
+    },
+    "Parse Email": {
+      "main": [[{ "node": "Gemini Analysis", "type": "main", "index": 0 }]]
+    },
+    "Gemini Analysis": {
+      "main": [[{ "node": "Log to Google Sheets", "type": "main", "index": 0 }]]
+    }
+  }
+}
