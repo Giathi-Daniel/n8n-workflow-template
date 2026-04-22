@@ -18,9 +18,9 @@
       "parameters": {
         "fields": {
           "string": [
-            { "name": "email_sender", "value": "={{$json.from}}" },
-            { "name": "subject", "value": "={{$json.subject}}" },
-            { "name": "body", "value": "={{$json.text}}" }
+            { "name": "email_sender", "value": "={{$json.From}}" },
+            { "name": "subject", "value": "={{$json.Subject}}" },
+            { "name": "body", "value": "={{$json.snippet}}" }
           ]
         }
       }
@@ -28,21 +28,30 @@
     {
       "name": "Gemini Analysis",
       "type": "n8n-nodes-base.googleGemini",
+      "typeVersion": 1,
       "position": [600, 300],
       "parameters": {
         "model": "gemini-2.5-flash",
-        "prompt": "Analyze email and classify as phishing, suspicious, or legitimate. Return JSON with classification, risk_score, and reason. Email: {{$json.body}}"
+        "prompt": "You are a security analyst. Analyze the following email and classify it as phishing, suspicious, or legitimate. Return ONLY valid JSON with no markdown or extra text:\n{\n  \"classification\": \"phishing|suspicious|legitimate\",\n  \"risk_score\": 0-100,\n  \"reason\": \"brief explanation\"\n}\n\nEmail:\n{{$json.body}}"
       }
     },
     {
       "name": "Log to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
       "position": [800, 300],
       "parameters": {
         "operation": "append",
         "sheetId": "YOUR_SHEET_ID",
         "range": "Sheet1!A:F",
-        "options": {}
+        "values": {
+          "Timestamp": "={{$now}}",
+          "Sender": "={{$json.email_sender}}",
+          "Subject": "={{$json.subject}}",
+          "Classification": "={{$json.response.classification}}",
+          "Risk Score": "={{$json.response.risk_score}}",
+          "Reason": "={{$json.response.reason}}"
+        }
       }
     }
   ],
