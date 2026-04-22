@@ -32,7 +32,7 @@
       "position": [600, 300],
       "parameters": {
         "model": "gemini-2.5-flash",
-        "prompt": "You are a security analyst. Analyze the following email and classify it as phishing, suspicious, or legitimate. Return ONLY valid JSON with no markdown or extra text:\n{\n  \"classification\": \"phishing|suspicious|legitimate\",\n  \"risk_score\": 0-100,\n  \"reason\": \"brief explanation\"\n}\n\nEmail:\n{{$json.body}}"
+        "prompt": "You are a security analyst. Analyze the following email and classify it as phishing, suspicious, or legitimate. Return ONLY valid JSON with no markdown or extra text:\n{\n  \"classification\": \"phishing|suspicious|legitimate\",\n  \"risk_score\": 0-100,\n  \"reason\": \"brief explanation\"\n}\n\nEmail:\n{{$('Parse Email').item.json.body}}"
       }
     },
     {
@@ -46,11 +46,11 @@
         "range": "Sheet1!A:F",
         "values": {
           "Timestamp": "={{$now}}",
-          "Sender": "={{$json.email_sender}}",
-          "Subject": "={{$json.subject}}",
-          "Classification": "={{$json.response.classification}}",
-          "Risk Score": "={{$json.response.risk_score}}",
-          "Reason": "={{$json.response.reason}}"
+          "Sender": "={{$('Parse Email').item.json.email_sender}}",
+          "Subject": "={{$('Parse Email').item.json.subject}}",
+          "Classification": "={{JSON.parse($json.content.parts.text).classification}}",
+          "Risk Score": "={{JSON.parse($json.content.parts.text).risk_score}}",
+          "Reason": "={{JSON.parse($json.content.parts.text).reason}}"
         }
       }
     }
